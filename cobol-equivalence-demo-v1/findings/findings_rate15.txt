@@ -1,0 +1,21 @@
+cobol-equivalence-demo-v1 findings
+referee: this harness. Constraint Engine v2 reads timeline and prime claims, not this composition type, and was not used.
+implementation_note: this harness is one possible implementation, not the only one.
+candidate: rate15
+claim_sha256: 56574c339757fa1d0215a7c623e7f332a955c2ee9ea839be24798786b4ef6c14
+expected_claim_sha256: 56574c339757fa1d0215a7c623e7f332a955c2ee9ea839be24798786b4ef6c14
+claim_hash_check: ACCEPT
+fixed_inputs_sha256: a7ef9ab0b35bce1427a6bf60666d05722d2f13227a8c97d320305e34d3ecde21
+claim_recorded_fixed_inputs_sha256: a7ef9ab0b35bce1427a6bf60666d05722d2f13227a8c97d320305e34d3ecde21
+fixed_inputs_hash_check: ACCEPT
+IN-01 income=0 expected_cents=0 candidate_cents=0 ACCEPT
+IN-02 income=99999 expected_cents=0 candidate_cents=0 ACCEPT
+IN-03 income=99999.99 OUT_OF_DOMAIN not scored as a candidate result
+IN-04 income=100000 expected_cents=0 candidate_cents=0 ACCEPT
+IN-05 income=100000.01 OUT_OF_DOMAIN not scored as a candidate result
+IN-06 income=100001 expected_cents=1000010 candidate_cents=1500015 REJECT
+IN-07 income=250000 expected_cents=2500000 candidate_cents=3750000 REJECT
+IN-08 income=999999 expected_cents=9999990 candidate_cents=14999985 REJECT
+scored_rows_seen: 8
+overall: REJECT
+findings_sha256: 4fbd52e019a6dae88b254b27ff395ad8e87f5b9102e5570ce38fd6652ad58245

@@ -1,0 +1,16 @@
+{
+  "source_url_blob": "https://github.com/batuhanbatu/cobol-tax-calculator/blob/master/tax-calculator.cob",
+  "raw_url": "https://raw.githubusercontent.com/batuhanbatu/cobol-tax-calculator/master/tax-calculator.cob",
+  "retrieved_at_et": "2026-12-30 10:54:32 EST",
+  "http_status": 200,
+  "bytes": 788,
+  "sha256": "51c414c236c21a4a772d8ebbb13630472a14a86198f3505e45f149a74fa38076",
+  "git_blob_sha": "69ad9616c0f5bce6d93f51a91956400833f49090",
+  "commit_sha": "66ad7b3fa9181546b1339d514fa98f17445bb16f",
+  "commit_date_utc": "2021-10-26T14:39:45Z",
+  "commit_date_et": "2021-10-26 10:39:45 EDT",
+  "commit_message": "Tax calculator file added",
+  "default_branch": "master",
+  "local_copy": "sources/tax-calculator.cob",
+  "note": "Saved unmodified. This local copy is the holder's copy. The file is public."
+}

@@ -1,0 +1,349 @@
+{
+  "schema_version": "cobol_equivalence_claim_v1",
+  "task_id": "cobol-equivalence-demo-v1",
+  "status": "sealed",
+  "sealed": true,
+  "source": {
+    "url": "https://raw.githubusercontent.com/batuhanbatu/cobol-tax-calculator/master/tax-calculator.cob",
+    "blob_url": "https://github.com/batuhanbatu/cobol-tax-calculator/blob/master/tax-calculator.cob",
+    "sha256": "51c414c236c21a4a772d8ebbb13630472a14a86198f3505e45f149a74fa38076",
+    "bytes": 788,
+    "commit_sha": "66ad7b3fa9181546b1339d514fa98f17445bb16f",
+    "git_blob_sha": "69ad9616c0f5bce6d93f51a91956400833f49090",
+    "retrieved_at_et": "2026-12-30 10:54:32 EST",
+    "local_holder_copy": "sources/tax-calculator.cob"
+  },
+  "stated_rule": "IF income > 100000 THEN tax = income * 0.10 ELSE tax = 0",
+  "discrepancies": [
+    {
+      "item": "else branch",
+      "stated": "ELSE tax = 0",
+      "source": "The ELSE branch does not assign TAK. Line 26 displays YOU DONT HAVE TAX. Line 9 initializes TAK with VALUE ZEROES.",
+      "sealed_reading": "After one run from the initial values, TAK remains 0 on the else path because it was initialized to zero and is not written. The source does not contain an assignment of 0."
+    },
+    {
+      "item": "field names",
+      "stated": "income and tax",
+      "source": "The fields are USER-INCOME and TAK."
+    },
+    {
+      "item": "income type",
+      "stated": "The stated rule does not say whether income may have a fractional part.",
+      "source": "USER-INCOME PIC 999999 has no decimal position, so it holds integers only."
+    },
+    {
+      "item": "predicate and rate",
+      "stated": "income > 100000 and rate 0.10",
+      "source": "Line 22 is IF USER-INCOME > 100000. Line 23 multiplies by 0.10. These match the stated predicate and rate."
+    }
+  ],
+  "pic_and_rounding": {
+    "user_income": {
+      "line": 8,
+      "exact_quote": "       01  USER-INCOME PIC 999999    VALUE ZEROES.",
+      "picture": "999999",
+      "meaning": "Six digit positions, no implied decimal point, unsigned. Representable integers are 0 through 999999."
+    },
+    "tak": {
+      "line": 9,
+      "exact_quote": "       01  TAK         PIC ZZZZZZ.99 VALUE ZEROES.",
+      "picture": "ZZZZZZ.99",
+      "meaning": "Numeric-edited item with six digit positions before the decimal point and two after it. Z suppresses leading zeros on display. VALUE ZEROES sets the initial value to zero."
+    },
+    "compute": {
+      "line": 23,
+      "exact_quote": "               COMPUTE TAK = USER-INCOME * 0.10",
+      "rounded_present": false,
+      "judgment": "The COMPUTE statement has no ROUNDED phrase. COBOL stores such a result by dropping digits beyond the receiving item's scale, which is truncation toward zero rather than rounding. This judgment is from the statement text and ordinary COBOL COMPUTE rules. cobc is not installed, so the COBOL was not executed."
+    },
+    "exactness_on_domain": "For every integer USER-INCOME from 0 through 999999, USER-INCOME * 0.10 is an exact multiple of 0.10 and therefore fits in two decimal places. Truncation and rounding agree on this domain.",
+    "overflow": "The largest product is 999999 * 0.10 = 99999.90, which fits in six digits before the decimal point. There is no ON SIZE ERROR phrase.",
+    "accept": {
+      "line": 19,
+      "exact_quote": "           ACCEPT USER-INCOME.",
+      "judgment": "ACCEPT reads into USER-INCOME. Behavior for a fractional or non-numeric entry is implementation-dependent and was not executed. Fractional inputs are recorded as outside the PIC domain rather than converted."
+    }
+  },
+  "composition": {
+    "language_neutral": true,
+    "predicate": {
+      "text": "USER-INCOME > 100000",
+      "operator": ">",
+      "threshold": 100000,
+      "citations": [
+        {
+          "line": 22,
+          "exact_quote": "           IF USER-INCOME > 100000"
+        }
+      ]
+    },
+    "then_branch": {
+      "stored_result": "TAK = USER-INCOME * 0.10",
+      "rate": "0.10",
+      "display": "DISPLAY \"THE TAX IS \" TAK",
+      "citations": [
+        {
+          "line": 23,
+          "exact_quote": "               COMPUTE TAK = USER-INCOME * 0.10"
+        },
+        {
+          "line": 24,
+          "exact_quote": "               DISPLAY \"THE TAX IS \" TAK"
+        }
+      ]
+    },
+    "else_branch": {
+      "stored_result": "TAK is not assigned. With TAK initially VALUE ZEROES, and with the paragraph performed once, the stored value remains 0.",
+      "display": "DISPLAY \"YOU DONT HAVE TAX\"",
+      "citations": [
+        {
+          "line": 9,
+          "exact_quote": "       01  TAK         PIC ZZZZZZ.99 VALUE ZEROES."
+        },
+        {
+          "line": 25,
+          "exact_quote": "           ELSE"
+        },
+        {
+          "line": 26,
+          "exact_quote": "               DISPLAY \"YOU DONT HAVE TAX\""
+        }
+      ]
+    },
+    "arithmetic": {
+      "operation": "multiply USER-INCOME by 0.10",
+      "result_unit": "same unit as USER-INCOME, stored with two decimal places",
+      "integer_cents": "If USER-INCOME > 100000, tax_cents = USER-INCOME * 10. Otherwise tax_cents = 0 for one run from the initial value.",
+      "citations": [
+        {
+          "line": 23,
+          "exact_quote": "               COMPUTE TAK = USER-INCOME * 0.10"
+        }
+      ]
+    },
+    "numeric_domain": {
+      "income_min": 0,
+      "income_max": 999999,
+      "income_scale": "integer",
+      "tax_scale_decimal_places": 2,
+      "citations": [
+        {
+          "line": 8,
+          "exact_quote": "       01  USER-INCOME PIC 999999    VALUE ZEROES."
+        },
+        {
+          "line": 9,
+          "exact_quote": "       01  TAK         PIC ZZZZZZ.99 VALUE ZEROES."
+        }
+      ]
+    },
+    "rounding": {
+      "mode": "no ROUNDED phrase; truncation toward zero if extra digits exist",
+      "effect_on_this_domain": "none, because the product is exact to two decimal places"
+    },
+    "prime_gloss": {
+      "note": "Only names that resolve exactly through prime_name_map_v1.json are used. Income, tax, USER-INCOME and TAK are domain atoms. THEN is not a mapped prime name and is not used.",
+      "elements": [
+        {
+          "source_word": "IF",
+          "prime": {
+            "input_name": "IF",
+            "canonical_id": "IF",
+            "canonical_index": 62
+          },
+          "citations": [
+            {
+              "line": 22,
+              "exact_quote": "           IF USER-INCOME > 100000"
+            }
+          ]
+        },
+        {
+          "source_word": ">",
+          "gloss": "MORE",
+          "prime": {
+            "input_name": "MORE",
+            "canonical_id": "MORE",
+            "canonical_index": 64
+          },
+          "citations": [
+            {
+              "line": 22,
+              "exact_quote": "           IF USER-INCOME > 100000"
+            }
+          ],
+          "note": "MORE is the mapped prime used for the greater-than comparison. It is a gloss, not a COBOL token."
+        },
+        {
+          "source_word": "ELSE",
+          "prime": {
+            "input_name": "ELSE",
+            "canonical_id": "OTHER~ELSE",
+            "canonical_index": 11
+          },
+          "citations": [
+            {
+              "line": 25,
+              "exact_quote": "           ELSE"
+            }
+          ]
+        }
+      ],
+      "domain_atoms": [
+        "USER-INCOME",
+        "TAK",
+        "income",
+        "tax"
+      ]
+    }
+  },
+  "fixed_inputs_file": "inputs/fixed_inputs.txt",
+  "fixed_inputs_sha256": "a7ef9ab0b35bce1427a6bf60666d05722d2f13227a8c97d320305e34d3ecde21",
+  "fixed_inputs": [
+    {
+      "id": "IN-01",
+      "income": "0",
+      "in_domain": true,
+      "expected_tax_cents": 0,
+      "expected_tax": "0.00",
+      "branch": "else_initial_zero"
+    },
+    {
+      "id": "IN-02",
+      "income": "99999",
+      "in_domain": true,
+      "expected_tax_cents": 0,
+      "expected_tax": "0.00",
+      "branch": "else_initial_zero"
+    },
+    {
+      "id": "IN-03",
+      "income": "99999.99",
+      "in_domain": false,
+      "expected_tax_cents": null,
+      "expected_tax": null,
+      "branch": "out_of_domain"
+    },
+    {
+      "id": "IN-04",
+      "income": "100000",
+      "in_domain": true,
+      "expected_tax_cents": 0,
+      "expected_tax": "0.00",
+      "branch": "else_initial_zero"
+    },
+    {
+      "id": "IN-05",
+      "income": "100000.01",
+      "in_domain": false,
+      "expected_tax_cents": null,
+      "expected_tax": null,
+      "branch": "out_of_domain"
+    },
+    {
+      "id": "IN-06",
+      "income": "100001",
+      "in_domain": true,
+      "expected_tax_cents": 1000010,
+      "expected_tax": "10000.10",
+      "branch": "then_compute"
+    },
+    {
+      "id": "IN-07",
+      "income": "250000",
+      "in_domain": true,
+      "expected_tax_cents": 2500000,
+      "expected_tax": "25000.00",
+      "branch": "then_compute"
+    },
+    {
+      "id": "IN-08",
+      "income": "999999",
+      "in_domain": true,
+      "expected_tax_cents": 9999990,
+      "expected_tax": "99999.90",
+      "branch": "then_compute"
+    }
+  ],
+  "execution_note": "cobc is not installed. Expected outputs are computed from this composition with integer arithmetic, not by running COBOL.",
+  "custody_note": "This demo uses a public file. The workflow is built so that a holder of private COBOL can publish the source hash, this sealed composition, and the harness findings, without publishing the COBOL. The original COBOL need not leave the holder's control. This bundle keeps the public source locally as the holder's copy.",
+  "evidence_span": {
+    "source_file": "sources/tax-calculator.cob",
+    "source_sha256": "51c414c236c21a4a772d8ebbb13630472a14a86198f3505e45f149a74fa38076",
+    "lines": [
+      {
+        "line": 8,
+        "exact_quote": "       01  USER-INCOME PIC 999999    VALUE ZEROES."
+      },
+      {
+        "line": 9,
+        "exact_quote": "       01  TAK         PIC ZZZZZZ.99 VALUE ZEROES."
+      },
+      {
+        "line": 19,
+        "exact_quote": "           ACCEPT USER-INCOME."
+      },
+      {
+        "line": 22,
+        "exact_quote": "           IF USER-INCOME > 100000"
+      },
+      {
+        "line": 23,
+        "exact_quote": "               COMPUTE TAK = USER-INCOME * 0.10"
+      },
+      {
+        "line": 24,
+        "exact_quote": "               DISPLAY \"THE TAX IS \" TAK"
+      },
+      {
+        "line": 25,
+        "exact_quote": "           ELSE"
+      },
+      {
+        "line": 26,
+        "exact_quote": "               DISPLAY \"YOU DONT HAVE TAX\""
+      },
+      {
+        "line": 27,
+        "exact_quote": "           END-IF."
+      }
+    ]
+  },
+  "encoder_identity": {
+    "encoder": "cobol-equivalence-demo-v1-builder",
+    "version": "1.0",
+    "prime_map_sha256": "0fe5b66225edbf46825dc4da60897a9a0744d163a939ad8df0be82d467687492",
+    "canonical_registry_sha256": "daacab65e05d8e5ee092ef98e26c00c991d56021c058d07a0aa69fcc3ad72b04",
+    "encoded_at_et": "2026-12-30 10:56:35 EST"
+  },
+  "alternatives_considered": [
+    {
+      "alternative": "Seal the stated rule as if the ELSE branch assigned 0",
+      "decision": "REJECTED",
+      "reason": "Line 26 displays a message and does not assign TAK."
+    },
+    {
+      "alternative": "Treat 99999.99 and 100000.01 as truncated integers",
+      "decision": "REJECTED",
+      "reason": "ACCEPT behavior for fractional input was not executed and is not stated in the source."
+    },
+    {
+      "alternative": "Execute the COBOL with cobc",
+      "decision": "NOT DONE",
+      "reason": "cobc is not installed."
+    }
+  ],
+  "loss_ledger": [
+    "The display text is recorded but is not part of the numeric comparison.",
+    "Editing by PIC ZZZZZZ.99 affects display of leading zeros, not the numeric value used for comparison.",
+    "The composition describes one run from the initial VALUE ZEROES. It does not claim what TAK would hold if the paragraph were entered again after TAK had been set."
+  ],
+  "residual_attachment": {
+    "unexecuted_cobol": true,
+    "compiler": "cobc not installed"
+  },
+  "typed_status": {
+    "status": "sealed",
+    "category": "language_neutral_composition"
+  }
+}

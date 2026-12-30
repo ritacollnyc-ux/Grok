@@ -1,0 +1,5 @@
+ALL 51 CHECKS PASSED
+PASS (rejected) [changed claim]: claim_hash_check REJECT
+PASS (rejected) [changed fixed inputs]: fixed_inputs_hash_check REJECT
+PASS (rejected) [claim trailing byte]: claim_hash_check REJECT
+ALL 3 TAMPER TESTS PASSED
